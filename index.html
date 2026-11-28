@@ -172,7 +172,7 @@ kbd{font:12px ui-monospace,Menlo,monospace;border:1px solid var(--line);border-r
       <div class="row" style="justify-content:flex-start;margin-top:8px"><button class="btn ghost" id="preview" style="padding:8px 14px;font-size:14px">Preview voice</button></div>
       <div class="hint" id="voiceHint"></div></div>
     <div class="f"><label for="rate">Speed <output id="rateOut2"></output></label><input type="range" id="rate" min="0.5" max="3" step="0.05"></div>
-    <div class="f" id="devF"><div class="lab">Natural voice runs on</div><div class="seg" id="device"><button data-v="auto">Auto</button><button data-v="webgpu">Graphics chip</button><button data-v="wasm">Processor</button></div><div class="hint">Auto picks the graphics chip on a computer and the processor on a phone. If speech keeps stopping to catch up, try the other one. Each has its own one-time download.</div></div>
+    <div class="f" id="devF"><div class="lab">Natural voice runs on</div><div class="seg" id="device"><button data-v="auto">Processor</button><button data-v="webgpu">Graphics chip (experimental)</button></div><div class="hint">Stay on Processor unless you want to experiment: the graphics chip can be faster, but on many computers and phones it produces static. It needs its own 330 MB download.</div></div>
     <div class="f" id="pitchF"><label for="pitch">Pitch <output id="pitchOut"></output></label><input type="range" id="pitch" min="0.6" max="1.4" step="0.05"></div>
     <div class="f"><label for="size">Text size <output id="sizeOut"></output></label><input type="range" id="size" min="15" max="30" step="1"></div>
     <div class="f"><div class="lab">Theme</div><div class="seg" id="theme"><button data-v="auto">Auto</button><button data-v="light">Light</button><button data-v="sepia">Sepia</button><button data-v="dark">Dark</button></div></div>
@@ -288,6 +288,7 @@ function fmtLeft(sec){ if(!isFinite(sec)||sec<=0) return ''; const m=Math.round(
 const $=s=>document.querySelector(s);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
 const cfg=Object.assign({rate:1,pitch:1,voice:null,size:19,theme:'auto',follow:1,engine:'system',nvoice:'af_heart',device:'auto'},store.get('ra.cfg',{}));
+if(cfg.device!=='webgpu') cfg.device='auto';
 const pos=store.get('ra.pos',{});
 const saveCfg=()=>store.set('ra.cfg',cfg);
 
@@ -535,12 +536,13 @@ if(synth){ synth.onvoiceschanged=loadVoices; let tries=0; const iv=setInterval((
 /* ---------- natural (neural) voice: Kokoro running on this device ---------- */
 const NV=[["af_heart","Heart","en-us","F","A"],["af_alloy","Alloy","en-us","F","C"],["af_aoede","Aoede","en-us","F","C+"],["af_bella","Bella","en-us","F","A-"],["af_jessica","Jessica","en-us","F","D"],["af_kore","Kore","en-us","F","C+"],["af_nicole","Nicole","en-us","F","B-"],["af_nova","Nova","en-us","F","C"],["af_river","River","en-us","F","D"],["af_sarah","Sarah","en-us","F","C+"],["af_sky","Sky","en-us","F","C-"],["am_adam","Adam","en-us","M","F+"],["am_echo","Echo","en-us","M","D"],["am_eric","Eric","en-us","M","D"],["am_fenrir","Fenrir","en-us","M","C+"],["am_liam","Liam","en-us","M","D"],["am_michael","Michael","en-us","M","C+"],["am_onyx","Onyx","en-us","M","D"],["am_puck","Puck","en-us","M","C+"],["am_santa","Santa","en-us","M","D-"],["bf_emma","Emma","en-gb","F","B-"],["bf_isabella","Isabella","en-gb","F","C"],["bm_george","George","en-gb","M","C"],["bm_lewis","Lewis","en-gb","M","D+"],["bf_alice","Alice","en-gb","F","D"],["bf_lily","Lily","en-gb","F","D"],["bm_daniel","Daniel","en-gb","M","D"],["bm_fable","Fable","en-gb","M","C"]];
 const KOKORO='https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js', MODEL='onnx-community/Kokoro-82M-v1.0-ONNX';
-const SILENT='data:audio/wav;base64,UklGRoQJAABXQVZFZm10IBAAAAABAAEAwF0AAIC7AAACABAAZGF0YWAJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=', AHEAD=10;
+const BUFFER_S=240, SILENT='data:audio/wav;base64,UklGRoQJAABXQVZFZm10IBAAAAABAAEAwF0AAIC7AAACABAAZGF0YWAJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=';
 const isPhone=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
 const audio=new Audio(); audio.preload='auto';
-const N={w:null,ready:false,loading:false,failed:false,epoch:0,cache:new Map(),pending:new Set(),waiting:-1,loaded:-1,key:'',device:'',status:''};
+const N={w:null,ready:false,loading:false,failed:false,epoch:0,cache:new Map(),pending:new Set(),waiting:-1,loaded:-1,key:'',device:'',status:'',rtf:0,fresh:true};
 const eng=()=>cfg.engine==='neural'&&!N.failed?'neural':'system';
-const nDevice=()=>cfg.device==='auto'?((navigator.gpu&&!isPhone)?'webgpu':'wasm'):cfg.device;
+const nDevice=()=>cfg.device==='webgpu'&&navigator.gpu?'webgpu':'wasm';
+const nSpeed=()=>Math.max(0.7,Math.min(1.5,cfg.rate));   // the model speaks at your speed itself (less work than stretching audio afterwards)
 const WORKER_SRC=[
 "import { KokoroTTS } from '"+KOKORO+"';",
 "let tts=null, epoch=0, busy=false; const q=[];",
@@ -549,7 +551,7 @@ const WORKER_SRC=[
 " for(let i=0;i<n;i++){ const x=Math.max(-1,Math.min(1,f[i])); v.setInt16(44+i*2,x<0?x*32768:x*32767,true); } return b; }",
 "async function load(device,dtype){ tts=await KokoroTTS.from_pretrained('"+MODEL+"',{dtype,device,progress_callback:p=>{ if(p&&p.status==='progress'&&/\\.onnx/.test(p.file||'')) postMessage({type:'progress',pct:p.progress||0}); }}); return device; }",
 "async function pump(){ if(busy) return; busy=true; while(q.length){ const m=q.shift(); if(m.epoch<epoch) continue;",
-"  try{ const a=await tts.generate(m.text,{voice:m.voice,speed:1}); const f=a.audio, sr=a.sampling_rate||24000, buf=wav(f,sr); postMessage({type:'audio',i:m.i,key:m.key,buf,dur:f.length/sr},[buf]); }",
+"  try{ const t0=performance.now(); const a=await tts.generate(m.text,{voice:m.voice,speed:m.speed||1}); const f=a.audio, sr=a.sampling_rate||24000, buf=wav(f,sr); postMessage({type:'audio',i:m.i,key:m.key,buf,dur:f.length/sr,speed:m.speed||1,ms:performance.now()-t0},[buf]); }",
 "  catch(err){ postMessage({type:'generr',i:m.i,key:m.key,msg:String(err&&err.message||err)}); } } busy=false; }",
 "onmessage=async e=>{ const m=e.data;",
 " if(m.type==='load'){ try{ let d; try{ d=await load(m.device,m.dtype); }catch(err){ if(m.device!=='webgpu') throw err; d=await load('wasm','q8'); } postMessage({type:'ready',device:d}); }catch(err){ postMessage({type:'fail',msg:String(err&&err.message||err)}); } }",
@@ -586,30 +588,44 @@ function nMsg(e){
     if(m.key==='preview'){ if(m.buf){ const a=new Audio(URL.createObjectURL(new Blob([m.buf],{type:'audio/wav'}))); a.playbackRate=cfg.rate; a.play().catch(()=>{}); } return; }
     if(m.key!==N.key) return;
     N.pending.delete(m.i); const old=N.cache.get(m.i); if(old&&old.url) URL.revokeObjectURL(old.url);
-    N.cache.set(m.i,m.type==='audio'?{url:URL.createObjectURL(new Blob([m.buf],{type:'audio/wav'})),dur:m.dur}:{skip:1});
-    if(playing&&N.waiting===m.i) speakCur();
+    N.cache.set(m.i,m.type==='audio'?{url:URL.createObjectURL(new Blob([m.buf],{type:'audio/wav'})),dur:m.dur,speed:m.speed}:{skip:1});
+    if(m.ms>50&&m.dur>0.8){ const f=m.dur/(m.ms/1000); N.rtf=N.rtf?N.rtf*0.7+f*0.3:f; }
     nFill();
+    if(playing&&N.waiting>=0) nResume();
   }
 }
 function nFill(){
   if(!N.ready||eng()!=='neural'||!S.length) return;
-  for(let i=cur,k=0;i<S.length&&k<AHEAD;i++,k++){
-    if(N.cache.has(i)||N.pending.has(i)) continue;
-    if(N.pending.size>=3) break;
+  // keep preparing until about four minutes of speech are waiting, even while paused
+  for(let i=cur,secs=0;i<S.length&&secs<BUFFER_S;i++){
+    const c=N.cache.get(i);
+    if(c){ secs+=c.dur||0; continue; }
+    secs+=S[i].t.length/(cps*cfg.rate);
+    if(N.pending.has(i)) continue;
+    if(N.pending.size>=2) break;
     const text=cleanForSpeech(S[i].t);
     if(!/[\p{L}\p{N}]/u.test(text)){ N.cache.set(i,{skip:1}); continue; }
-    N.pending.add(i); N.w.postMessage({type:'gen',i,text,voice:cfg.nvoice,key:N.key,epoch:N.epoch});
+    N.pending.add(i); N.w.postMessage({type:'gen',i,text,voice:cfg.nvoice,speed:nSpeed(),key:N.key,epoch:N.epoch});
   }
-  if(N.cache.size>80) for(const [i,v] of N.cache) if(i<cur-6||i>cur+AHEAD+10){ if(v.url) URL.revokeObjectURL(v.url); N.cache.delete(i); }
+  if(N.cache.size>60) for(const [i,v] of N.cache) if(i<cur-6||i>cur+600){ if(v.url) URL.revokeObjectURL(v.url); N.cache.delete(i); }
+}
+function nBuffered(from){ let secs=0,i=from; for(;i<S.length;i++){ const c=N.cache.get(i); if(!c) break; secs+=(c.dur||0)*(c.speed||1)/cfg.rate; } return {secs,toEnd:i>=S.length}; }
+// When this device prepares speech slower than it plays, wait for a cushion instead of stopping after every sentence.
+function nResume(){
+  const need=(N.rtf&&N.rtf<1.1)?(N.fresh?8:25):0, b=nBuffered(N.waiting);
+  if(!N.cache.has(N.waiting)) return;
+  if(b.secs>=need||b.toEnd) return speakCur();
+  nStatus('Building up a buffer so it plays smoothly… '+Math.round(b.secs/need*100)+'%');
 }
 function nSpeak(my,text){
   if(!N.ready){ N.waiting=cur; nInit(); return; }
   const c=N.cache.get(cur);
-  if(!c){ N.waiting=cur; nStatus('Preparing the next sentence…'); nFill(); return; }
-  N.waiting=-1; if(N.status) nStatus('');
+  if(!c){ N.waiting=cur; nStatus('Preparing speech…'); nFill(); return; }
+  if(N.waiting===cur){ const need=(N.rtf&&N.rtf<1.1)?(N.fresh?8:25):0, b=nBuffered(cur); if(b.secs<need&&!b.toEnd){ nFill(); return nResume(); } }
+  N.waiting=-1; N.fresh=false; if(N.status) nStatus('');
   if(c.skip){ advance(); return; }
-  if(c.dur>1.2&&text.length>30){ const m=text.length/c.dur; if(m>6&&m<40) cps=cps*0.85+m*0.15; }
-  N.loaded=cur; audio.src=c.url; audio.defaultPlaybackRate=audio.playbackRate=cfg.rate;
+  if(c.dur>1.2&&text.length>30){ const m=text.length/(c.dur*(c.speed||1)); if(m>6&&m<40) cps=cps*0.85+m*0.15; }
+  N.loaded=cur; audio.src=c.url; audio.defaultPlaybackRate=audio.playbackRate=cfg.rate/(c.speed||1);
   const p=audio.play(); if(p) p.catch(err=>{ if(my!==gen) return; if(err&&err.name==='NotAllowedError'){ pause(); toast('Tap play to start — the browser needs a tap first.'); } });
   nFill();
 }
@@ -654,7 +670,7 @@ function play(){
   if(!S.length) return;
   if(ended){ cur=0; ended=false; }
   if(eng()==='neural'){
-    playing=true; setPlayUI(); userScrollAt=0;
+    playing=true; setPlayUI(); userScrollAt=0; N.fresh=true;
     if(N.loaded===cur&&audio.currentTime>0&&!audio.ended){ audio.play().catch(()=>{}); return; }
     const c=N.cache.get(cur); if(!c||!c.url){ N.loaded=-1; audio.src=SILENT; audio.play().catch(()=>{}); } // unlock audio while we still have the tap
     speakCur(); return;
@@ -668,14 +684,14 @@ function pause(){ const was=playing; playing=false; gen++; clearTimeout(gapTimer
 function jump(i,autoplay,force){
   if(!S.length) return; cur=Math.max(0,Math.min(S.length-1,i)); ended=false; gen++; clearTimeout(gapTimer); if(synth) synth.cancel(); savePos(); userScrollAt=0; mark(force);
   const neu=eng()==='neural';
-  if(neu){ audio.pause(); N.loaded=N.waiting=-1; N.pending.clear(); N.epoch++; if(N.w) N.w.postMessage({type:'cancel',epoch:N.epoch}); if(!(playing||autoplay)) nFill(); }
+  if(neu){ N.fresh=true; audio.pause(); N.loaded=N.waiting=-1; N.pending.clear(); N.epoch++; if(N.w) N.w.postMessage({type:'cancel',epoch:N.epoch}); if(!(playing||autoplay)) nFill(); }
   if(playing||autoplay){ if(neu&&!playing){ const c=N.cache.get(cur); if(!c||!c.url){ audio.src=SILENT; audio.play().catch(()=>{}); } } playing=true; setPlayUI(); if(!neu) holdWake(true); gapUntil=Date.now()+90; startedAt=Date.now(); gapTimer=setTimeout(speakCur,90); }
 }
 const prevPara=()=>{ const b=S[cur].b; jump(cur>bStart[b]?bStart[b]:bStart[Math.max(0,b-1)]); };
 const nextPara=()=>{ const b=S[cur].b; if(b+1<bStart.length) jump(bStart[b+1]); };
 // Some engines (notably on Android) occasionally never fire "end"; nudge things along if speech has silently stopped.
 setInterval(()=>{ if(playing&&eng()==='system'&&synth&&Date.now()>gapUntil+400&&Date.now()-startedAt>1800&&!synth.speaking&&!synth.pending) advance(); },700);
-let rateT; function setRate(r){ cfg.rate=Math.round(Math.max(0.5,Math.min(3,r))*20)/20; saveCfg(); syncSettings(); if(spans.length) mark(); audio.defaultPlaybackRate=audio.playbackRate=cfg.rate; clearTimeout(rateT); if(playing&&eng()==='system') rateT=setTimeout(()=>jump(cur),250); }
+let rateT; function setRate(r){ cfg.rate=Math.round(Math.max(0.5,Math.min(3,r))*20)/20; saveCfg(); syncSettings(); if(spans.length) mark(); { const c=N.cache.get(N.loaded); audio.defaultPlaybackRate=audio.playbackRate=cfg.rate/((c&&c.speed)||1); } clearTimeout(rateT); if(playing&&eng()==='system') rateT=setTimeout(()=>jump(cur),250); }
 
 $('#play').onclick=()=>playing?pause():play();
 $('#ps').onclick=()=>jump(cur-1); $('#ns').onclick=()=>jump(cur+1); $('#pp').onclick=prevPara; $('#np').onclick=nextPara;
@@ -718,10 +734,10 @@ function syncSettings(){
   document.querySelectorAll('#engine button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(neu?'neural':'system')));
   document.querySelectorAll('#device button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===cfg.device));
   $('#devF').hidden=!neu; $('#pitchF').hidden=neu;
-  $('#engHint').textContent=neu?(N.ready?'Natural voice is running on this device'+(N.device==='webgpu'?' (graphics chip).':' (processor).'):'Natural voice is getting ready…'):'Device voices start instantly. The natural voice sounds more human and keeps playing with the screen off.';
+  $('#engHint').textContent=neu?(N.ready?'Running on this device'+(N.device==='webgpu'?' (graphics chip)':(self.crossOriginIsolated?' (processor, multi-core)':' (processor, single core — reload the page once to speed it up)'))+'.'+(N.rtf?' Speech is prepared at '+N.rtf.toFixed(1)+'× your listening speed'+(N.rtf<1.1?', so it pauses now and then to build a buffer.':'.'):''):'Natural voice is getting ready…'):'Device voices start instantly. The natural voice sounds more human and keeps playing with the screen off.';
   drawNCard();
 }
-$('#setBtn').onclick=()=>openPanel('#setPanel'); $('#tocBtn').onclick=()=>{ openPanel('#tocPanel'); let c=null; document.querySelectorAll('#toc button').forEach(b=>{ b.classList.remove('cur'); if(+b.dataset.i<=cur) c=b; }); if(c){ c.classList.add('cur'); c.scrollIntoView({block:'center'}); } };
+$('#setBtn').onclick=()=>{ syncSettings(); openPanel('#setPanel'); }; $('#tocBtn').onclick=()=>{ openPanel('#tocPanel'); let c=null; document.querySelectorAll('#toc button').forEach(b=>{ b.classList.remove('cur'); if(+b.dataset.i<=cur) c=b; }); if(c){ c.classList.add('cur'); c.scrollIntoView({block:'center'}); } };
 $('#rate').oninput=e=>setRate(+e.target.value);
 $('#pitch').oninput=e=>{ cfg.pitch=+e.target.value; saveCfg(); syncSettings(); };
 $('#pitch').onchange=()=>{ if(playing) jump(cur); };
